@@ -1,0 +1,19 @@
+# Используем официальный образ Python
+FROM python:3.10-slim
+
+# Устанавливаем рабочую директорию
+WORKDIR /usr/src/app
+
+# Копируем файл зависимостей
+# Предполагается, что pymongo и prometheus_client будут добавлены в основной requirements.txt
+COPY requirements.txt ./
+
+# Устанавливаем зависимости
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Копируем код экспортера
+# Обратите внимание, что мы копируем exporter.py напрямую в WORKDIR
+COPY ./prometheus/exporter.py ./exporter.py
+
+# Указываем команду для запуска приложения
+CMD ["python", "exporter.py"]

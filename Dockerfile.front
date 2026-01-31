@@ -1,0 +1,29 @@
+# Dockerfile.front - для сборки фронтенд-приложения AmoCRM Viewer
+
+FROM node:16-alpine
+
+WORKDIR /app
+
+# Копируем package.json и package-lock.json
+COPY package*.json ./
+
+# Устанавливаем зависимости
+RUN npm install
+
+# Копируем исходный код приложения
+COPY . .
+
+# Собираем приложение
+RUN npm run build
+
+# Переименовываем папку build в html
+RUN mv build html
+
+# Создаем директорию для размещения файлов
+RUN mkdir -p /var/www/medai.mlab-electronics.ru
+
+# Копируем HTML-файлы в нужную директорию
+# Если директория уже существует, заменяем её содержимое
+CMD rm -rf /var/www/medai.mlab-electronics.ru/html && \
+    cp -r /app/html /var/www/medai.mlab-electronics.ru/ && \
+    echo "Deployment complete. HTML files copied to /var/www/medai.mlab-electronics.ru/html"
